@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+venv-*/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Simulation logs and telemetry
+logs/
+*.BIN
+*.bin
+*.tlog
+*.ulg
+*.log
+
+# Generated SITL files
+*.parm
+
+# Build artifacts
+build/
+dist/
+*.o
+*.so
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local backups
+*.backup
+*.pre_lidar
+*.pre_lidar_fix
