@@ -431,3 +431,55 @@ This demonstrates repeatability under the tested stationary Gazebo configuration
 - Additional tests involving different obstacle positions, UAV positions and simulation conditions are required.
 
 **Result:** Passed — stationary scan repeatability demonstrated.
+
+## Test 6: Obstacle Position Sensitivity
+
+**Date:** 24 December 2026
+**Objective:** Evaluate whether LiDAR distance measurements respond consistently when a static obstacle is repositioned in Gazebo.
+
+### Experimental Configuration
+
+- Drone spawn position: (0, 0, 0.195)
+- Drone yaw: 90°
+- LiDAR: 360 horizontal beams, 10 Hz, 0.2–20 m range
+- Building 1 dimensions: 8 × 8 × 10 m
+- Original building position: (12, 0, 5)
+- Modified building position: (16, 0, 5)
+- Other world elements remained unchanged.
+
+### Expected Geometric Change
+
+The nearest face of Building 1 initially occupied X = 8 m. After moving its centre from X = 12 m to X = 16 m, the nearest face moved to X = 12 m.
+
+The expected LiDAR distance in the corresponding direction therefore increased by approximately 4 m.
+
+### Observed Results
+
+| Measurement | Original | Modified |
+|---|---:|---:|
+| Building centre X | 12 m | 16 m |
+| Nearest face X | 8 m | 12 m |
+| Right-sector nearest return | 8.00 m | 12.00 m |
+| Right-sector valid returns | 63 | 46 |
+| Rear-sector nearest return | 14.65 m | 14.65 m |
+
+The modified configuration consistently produced a Right-sector nearest return of 12.00 m across the observed output samples.
+
+### Interpretation
+
+The measured Right-sector distance increased by 4.00 m, matching the expected displacement of the building's nearest face.
+
+The unchanged Rear-sector measurement provides an additional indication that the observed change was associated with the repositioned building rather than a general change in LiDAR readings.
+
+The reduction in valid returns from 63 to 46 is consistent with the changed obstacle geometry and angular coverage.
+
+### Limitations
+
+- The experiment used a static Gazebo environment.
+- The result validates one controlled obstacle displacement and sensor orientation.
+- It does not establish real-world LiDAR accuracy or performance under dynamic conditions.
+- The experiment evaluates obstacle detection, not autonomous obstacle avoidance.
+
+### Conclusion
+
+The experiment demonstrates that the LiDAR processing pipeline responds consistently to a controlled change in obstacle position. The observed distance change agrees with the expected geometric displacement, providing further validation of the simulated obstacle-detection pipeline.
