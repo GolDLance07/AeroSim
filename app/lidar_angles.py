@@ -1,4 +1,3 @@
-
 import math
 import time
 
@@ -7,11 +6,15 @@ from gz.msgs.laserscan_pb2 import LaserScan
 
 TOPIC = "/aerosim/lidar/scan"
 
+# Wall is expected around LiDAR-local -142 degrees.
+ANGLE_MIN = -147
+ANGLE_MAX = -137
+
 
 def process_scan(msg):
-    print("\n--- LiDAR ANGULAR RETURNS ---")
+    print("\n--- WALL ANGULAR RETURNS ---")
 
-    valid = []
+    matches = []
 
     for index, distance in enumerate(msg.ranges):
         if not math.isfinite(distance):
@@ -24,20 +27,25 @@ def process_scan(msg):
             msg.angle_min + index * msg.angle_step
         )
 
-        valid.append((angle, distance))
+        # Normalize to [-180, 180].
+        angle = ((angle + 180) % 360) - 180
 
-    print(f"Valid returns: {len(valid)}/{len(msg.ranges)}")
+        if ANGLE_MIN <= angle <= ANGLE_MAX:
+            matches.append((angle, distance))
 
-    # Print every third valid reading to keep output readable.
-    for angle, distance in valid[::3]:
-        print(f"Angle: {angle:7.2f}° | Distance: {distance:6.2f} m")
+    if not matches:
+        print("No valid returns in the selected angular region.")
+        return
 
-    if valid:
-        nearest = min(valid, key=lambda item: item[1])
-        print(
-            f"\nNearest: {nearest[1]:.2f} m "
-            f"at {nearest[0]:.2f}°"
-        )
+    for angle, distance in matches:
+        print(f"Angle: {angle:8.3f}° | Distance: {distance:7.3f} m")
+
+    nearest = min(matches, key=lambda item: item[1])
+
+    print(
+        f"Nearest wall-region return: "
+        f"{nearest[1]:.3f} m at {nearest[0]:.3f}°"
+    )
 
 
 def main():
@@ -46,8 +54,9 @@ def main():
     if not node.subscribe(LaserScan, TOPIC, process_scan):
         raise RuntimeError(f"Could not subscribe to {TOPIC}")
 
-    print("AeroSim LiDAR Angular Diagnostic")
-    print("Waiting for scans... Press Ctrl+C to stop.")
+    print("AeroSim Wall Angular Diagnostic")
+    print(f"Monitoring angles {ANGLE_MIN}° to {ANGLE_MAX}°")
+    print("Press Ctrl+C to stop.")
 
     try:
         while True:
