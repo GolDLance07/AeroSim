@@ -386,3 +386,48 @@ The initial experiments establish a working integration between the Gazebo envir
 The static obstacle experiment produced a measured distance of 14.649 m against a calculated ray intersection of approximately 14.615 m.
 
 This provides an initial experimental baseline for subsequent development of the AeroSim UAV security framework, including geofence monitoring and integrated telemetry analysis.
+
+## 11. Test 5 — Static LiDAR repeatability
+
+**Experiment date:** 24 December 2026
+
+**Objective:** Evaluate the consistency of consecutive LiDAR measurements while the UAV and simulated environment remain stationary.
+
+### Procedure
+
+1. Started the Gazebo test world without ArduPilot SITL.
+2. Kept the UAV and environment stationary.
+3. Subscribed to `/aerosim/lidar/scan` using the Python repeatability collector.
+4. Collected 10 consecutive scans.
+5. Calculated the mean, minimum, maximum and population standard deviation of the nearest-obstacle distances.
+
+### Results
+
+| Metric | Result |
+|---|---:|
+| Scans collected | 10 |
+| Mean nearest distance | 8.0005 m |
+| Minimum nearest distance | 8.0005 m |
+| Maximum nearest distance | 8.0005 m |
+| Population standard deviation | 0.0000 m |
+| Mean valid returns | 72/360 |
+
+All ten scans reported:
+
+- Nearest obstacle distance: 8.000 m (rounded to three decimal places).
+- Valid obstacle returns: 72/360.
+
+### Interpretation
+
+No measurable variation was observed in the nearest-obstacle distance across the ten consecutive scans at the reported precision.
+
+This demonstrates repeatability under the tested stationary Gazebo configuration.
+
+### Limitations
+
+- The experiment used a stationary simulated UAV and static environment.
+- The results do not establish real-world sensor accuracy.
+- Ten consecutive scans are a preliminary repeatability test, not a comprehensive statistical reliability assessment.
+- Additional tests involving different obstacle positions, UAV positions and simulation conditions are required.
+
+**Result:** Passed — stationary scan repeatability demonstrated.
