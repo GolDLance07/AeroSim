@@ -221,6 +221,73 @@ Consequently:
 
 These results must not be presented as equivalent.
 
+### 7.4 Guided Velocity Avoidance Investigation
+
+A controlled boundary-approach experiment was performed to investigate the interaction between Guided velocity commands and native ArduPilot fence avoidance.
+
+The relevant runtime configuration was:
+
+| Parameter | Value |
+|---|---:|
+| FENCE_RADIUS | 40 m |
+| FENCE_MARGIN | 2 m |
+| FENCE_MARGIN_XY | 0 m (uses FENCE_MARGIN) |
+| AVOID_ENABLE | 3 |
+| AVOID_BEHAVE | 0 (Slide) |
+| AVOID_MARGIN | 2 m |
+| FENCE_ACTION | 0 (Report Only) |
+
+During the experiment, the UAV approached the circular fence using a commanded northward velocity of 0.25 m/s.
+
+The measured distance from home increased from approximately 31.42 m to 37.95 m, after which the UAV remained near that distance for the remainder of the test. The experiment ended after the configured maximum duration. No native in-flight fence breach was recorded.
+
+The expected safe boundary based on the configured horizontal fence margin was:
+
+\[
+R_{\mathrm{safe}} = R_{\mathrm{fence}} - M_{\mathrm{fence}}
+\]
+
+\[
+R_{\mathrm{safe}} = 40 - 2 = 38\text{ m}
+\]
+
+The observed plateau of approximately 37.95 m was consistent with this safe boundary.
+
+#### Source-code investigation
+
+ArduPilot source inspection identified the following execution path:
+
+1. Guided mode processes velocity commands.
+2. `ModeGuided::velaccel_control_run()` invokes `AC_Avoid::adjust_velocity_NED_m()`.
+3. The avoidance controller invokes `adjust_velocity_fence()`.
+4. Circular fence handling is performed by `adjust_velocity_circle_fence()`.
+5. The avoidance controller modifies the desired velocity before it reaches the position controller.
+
+The circular fence avoidance implementation uses the configured fence radius and horizontal margin when calculating the safe stopping region.
+
+#### DataFlash evidence
+
+DataFlash log 16 contained `SA` (Simple Avoidance) records. These records include desired and modified velocity components.
+
+For example, one recorded sample showed:
+
+- Desired X velocity: 0.2500 m/s
+- Modified X velocity: approximately 0.2425 m/s
+
+Subsequent records showed further changes to the desired velocity during the approach.
+
+These records provide runtime evidence that the avoidance controller was processing and modifying velocity commands. They are consistent with the source-code investigation and observed near-boundary behaviour.
+
+The records do not independently attribute every modification to the circular fence subsystem. The interpretation therefore considers the runtime parameters, obstacle-free test environment and source-code execution path together.
+
+#### Interpretation
+
+The observed near-boundary plateau is strongly consistent with native ArduPilot fence avoidance operating with a 2 m margin and slide behaviour.
+
+The experiment provides evidence of velocity-based avoidance before the configured circular boundary was crossed.
+
+It does not demonstrate an actual in-flight fence breach or establish that the UAV can never cross the boundary under other operating conditions.
+
 ## 8. Results and Discussion
 
 The experiment demonstrates that a Python-based geofence
